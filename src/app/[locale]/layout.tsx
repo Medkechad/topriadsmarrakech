@@ -4,6 +4,10 @@ import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 
+import { ChatWidget } from '@/components/chat';
+import { Footer, Header } from '@/components/layout';
+import { WhatsAppCTA } from '@/components/marketing';
+import { JsonLd, organizationSchema } from '@/components/seo';
 import { getDirection, isLocale, locales, type Locale } from '@/i18n/config';
 import { getSiteUrl } from '@/lib/utils';
 
@@ -37,29 +41,31 @@ export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
 }
 
+const META_TITLES: Record<Locale, string> = {
+  fr: "Top Riads Marrakech — Riads d'exception, gérés professionnellement",
+  en: 'Top Riads Marrakech — Exceptional riads, professionally managed',
+  ar: 'توب رياض مراكش — رياضات استثنائية بإدارة احترافية',
+  es: 'Top Riads Marrakech — Riads excepcionales, gestionados profesionalmente',
+};
+
+const META_DESCRIPTIONS: Record<Locale, string> = {
+  fr: "Top Riads Marrakech opère un portefeuille de riads sélectionnés avec soin. Réservez directement avec l'hôte.",
+  en: 'Top Riads Marrakech operates a hand-picked portfolio of riads. Book directly with the host.',
+  ar: 'توب رياض مراكش تدير مجموعة مختارة من الرياضات المميزة. احجز مباشرة مع المضيف.',
+  es: 'Top Riads Marrakech opera una cartera cuidadosamente seleccionada de riads. Reserve directamente con el anfitrión.',
+};
+
 export async function generateMetadata({
   params,
 }: {
   params: { locale: string };
 }): Promise<Metadata> {
   const locale: Locale = isLocale(params.locale) ? params.locale : 'fr';
-  const titles: Record<Locale, string> = {
-    fr: 'Top Riads Marrakech — Riads d\'exception, gérés professionnellement',
-    en: 'Top Riads Marrakech — Exceptional riads, professionally managed',
-    ar: 'توب رياض مراكش — رياضات استثنائية بإدارة احترافية',
-    es: 'Top Riads Marrakech — Riads excepcionales, gestionados profesionalmente',
-  };
-  const descriptions: Record<Locale, string> = {
-    fr: 'Top Riads Marrakech opère un portefeuille de riads sélectionnés avec soin. Réservez directement avec l\'hôte.',
-    en: 'Top Riads Marrakech operates a hand-picked portfolio of riads. Book directly with the host.',
-    ar: 'توب رياض مراكش تدير مجموعة مختارة من الرياضات المميزة. احجز مباشرة مع المضيف.',
-    es: 'Top Riads Marrakech opera una cartera cuidadosamente seleccionada de riads. Reserve directamente con el anfitrión.',
-  };
 
   return {
     metadataBase: new URL(getSiteUrl()),
-    title: { default: titles[locale], template: `%s · Top Riads Marrakech` },
-    description: descriptions[locale],
+    title: { default: META_TITLES[locale], template: '%s · Top Riads Marrakech' },
+    description: META_DESCRIPTIONS[locale],
     alternates: {
       canonical: locale === 'fr' ? '/' : `/${locale}`,
       languages: {
@@ -74,10 +80,14 @@ export async function generateMetadata({
       type: 'website',
       locale,
       siteName: 'Top Riads Marrakech',
-      title: titles[locale],
-      description: descriptions[locale],
+      title: META_TITLES[locale],
+      description: META_DESCRIPTIONS[locale],
     },
-    twitter: { card: 'summary_large_image', title: titles[locale], description: descriptions[locale] },
+    twitter: {
+      card: 'summary_large_image',
+      title: META_TITLES[locale],
+      description: META_DESCRIPTIONS[locale],
+    },
     robots: { index: true, follow: true },
   };
 }
@@ -92,7 +102,6 @@ export default async function LocaleLayout({
   if (!isLocale(params.locale)) notFound();
   const locale: Locale = params.locale;
 
-  // Required by next-intl when using static rendering with getTranslations.
   setRequestLocale(locale);
   const messages = await getMessages();
   const dir = getDirection(locale);
@@ -103,10 +112,15 @@ export default async function LocaleLayout({
       dir={dir}
       className={`${fontSans.variable} ${fontSerif.variable} ${fontArabic.variable}`}
     >
-      <body>
+      <body className="flex min-h-screen flex-col">
         <NextIntlClientProvider locale={locale} messages={messages}>
-          {children}
+          <Header />
+          <div className="flex-1">{children}</div>
+          <Footer />
+          <WhatsAppCTA />
+          <ChatWidget />
         </NextIntlClientProvider>
+        <JsonLd data={organizationSchema(locale)} id="ld-organization" />
       </body>
     </html>
   );
