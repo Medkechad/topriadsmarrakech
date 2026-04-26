@@ -3,15 +3,352 @@
     "siteName": "Top Riads Marrakech",
     "tagline": "L'hôte professionnel de vos plus beaux séjours à Marrakech",
     "bookNow": "Réserver",
-    "whatsappCTA": "Réserver via WhatsApp",
+    "bookViaWhatsapp": "Réserver via WhatsApp",
+    "whatsappCTA": "Discuter sur WhatsApp",
     "viewRooms": "Voir nos chambres",
+    "viewDetails": "Voir le détail",
+    "learnMore": "En savoir plus",
+    "readMore": "Lire la suite",
     "contactUs": "Nous contacter",
     "loading": "Chargement…",
-    "comingSoon": "Bientôt disponible"
+    "comingSoon": "Bientôt disponible",
+    "from": "À partir de",
+    "perNight": "/ nuit",
+    "guests": "{count, plural, =1 {1 voyageur} other {# voyageurs}}",
+    "nights": "{count, plural, =1 {1 nuit} other {# nuits}}",
+    "rooms": "{count, plural, =1 {1 chambre} other {# chambres}}",
+    "allRiads": "Tous nos riads",
+    "allRooms": "Toutes les chambres",
+    "search": "Rechercher",
+    "submit": "Envoyer",
+    "cancel": "Annuler",
+    "save": "Enregistrer",
+    "back": "Retour",
+    "next": "Suivant",
+    "previous": "Précédent",
+    "yes": "Oui",
+    "no": "Non",
+    "openMenu": "Ouvrir le menu",
+    "closeMenu": "Fermer le menu",
+    "openChat": "Ouvrir le chat",
+    "closeChat": "Fermer le chat"
+  },
+  "nav": {
+    "home": "Accueil",
+    "rooms": "Nos chambres",
+    "neighbourhoods": "Quartiers",
+    "experiences": "Expériences",
+    "blog": "Guide & blog",
+    "about": "À propos",
+    "owners": "Propriétaires",
+    "faq": "FAQ",
+    "contact": "Contact"
   },
   "home": {
-    "heroTitle": "Les plus beaux riads de Marrakech",
-    "heroSubtitle": "Gérés professionnellement par Top Riads Marrakech",
-    "trustBadge": "Hôte professionnel"
+    "heroEyebrow": "Hôte professionnel de riads à Marrakech",
+    "heroTitle": "Les plus beaux riads de Marrakech, gérés pour vous",
+    "heroSubtitle": "Riads sélectionnés à la main, équipe sur place 24/7, réservation directe sans intermédiaire.",
+    "trustBadge": "Hôte professionnel",
+    "trustBadgeDesc": "Nous gérons chaque riad de notre portefeuille et accueillons vos demandes en moins d'une heure.",
+    "searchTitle": "Trouvez votre riad",
+    "searchCheckIn": "Arrivée",
+    "searchCheckOut": "Départ",
+    "searchGuests": "Voyageurs",
+    "searchSubmit": "Voir la disponibilité",
+    "featuredRooms": "Nos chambres coups de cœur",
+    "featuredRoomsSub": "Une sélection de nos chambres les mieux notées par nos hôtes.",
+    "neighbourhoodsTitle": "Choisissez votre quartier",
+    "neighbourhoodsSub": "Médina, Mouassine, Bab Doukkala ou Palmeraie : à chaque voyage son ambiance.",
+    "testimonialsTitle": "Ils nous ont fait confiance",
+    "testimonialsSub": "{count} avis vérifiés, note moyenne {rating}/5.",
+    "trustSection": {
+      "title": "Pourquoi réserver avec Top Riads Marrakech",
+      "items": {
+        "host": {
+          "title": "Hôte professionnel, pas un intermédiaire",
+          "desc": "Vos messages arrivent à notre équipe — pas à un propriétaire absent."
+        },
+        "sla": {
+          "title": "Réponse en moins d'une heure",
+          "desc": "WhatsApp, e-mail ou chat IA : nous garantissons une réponse rapide en 4 langues."
+        },
+        "quality": {
+          "title": "Qualité contrôlée",
+          "desc": "Inspections régulières, photos professionnelles, fonds de compensation pour les imprévus."
+        },
+        "direct": {
+          "title": "Réservation directe",
+          "desc": "Pas de commission OTA cachée : le meilleur tarif est toujours sur ce site."
+        }
+      }
+    },
+    "ctaTitle": "Une question ? Notre équipe vous répond.",
+    "ctaSub": "WhatsApp, chat IA, ou e-mail. Toujours en français, anglais, arabe ou espagnol."
+  },
+  "rooms": {
+    "listingTitle": "Nos chambres à Marrakech",
+    "listingSub": "Chambres et suites dans nos riads gérés professionnellement.",
+    "filters": {
+      "title": "Filtrer",
+      "neighbourhood": "Quartier",
+      "priceRange": "Prix par nuit",
+      "minPrice": "Min.",
+      "maxPrice": "Max.",
+      "capacity": "Voyageurs",
+      "amenities": "Équipements",
+      "sort": "Trier par",
+      "sortPriceAsc": "Prix croissant",
+      "sortPriceDesc": "Prix décroissant",
+      "sortRating": "Note la plus élevée",
+      "reset": "Réinitialiser",
+      "apply": "Appliquer",
+      "noResults": "Aucune chambre ne correspond à ces critères. Essayez d'élargir votre recherche."
+    },
+    "amenities": {
+      "wifi": "Wi-Fi haut débit",
+      "air_conditioning": "Climatisation",
+      "private_bathroom": "Salle de bain privée",
+      "breakfast_included": "Petit-déjeuner inclus",
+      "pool": "Piscine",
+      "pool_access": "Accès piscine",
+      "pool_view": "Vue piscine",
+      "rooftop_terrace": "Toit-terrasse",
+      "private_terrace": "Terrasse privée",
+      "patio_view": "Vue sur patio",
+      "garden": "Jardin",
+      "garden_view": "Vue jardin",
+      "fireplace": "Cheminée",
+      "hammam": "Hammam",
+      "concierge": "Conciergerie 24/7",
+      "family_friendly": "Adapté aux familles",
+      "kitchenette": "Kitchenette",
+      "parking": "Parking privé",
+      "safe": "Coffre-fort",
+      "koutoubia_view": "Vue sur la Koutoubia"
+    },
+    "detail": {
+      "capacity": "{count, plural, =1 {1 voyageur} other {jusqu'à # voyageurs}}",
+      "size": "{size} m²",
+      "bedConfiguration": "Couchage",
+      "amenitiesTitle": "Équipements",
+      "descriptionTitle": "Description",
+      "availabilityTitle": "Disponibilités",
+      "reviewsTitle": "Avis des hôtes",
+      "mapTitle": "Localisation",
+      "relatedTitle": "Autres chambres dans ce riad",
+      "whatsappPrefill": "Bonjour, je suis intéressé(e) par {roomName} au {riadName}. Pouvez-vous me confirmer la disponibilité ?",
+      "bookCta": "Réserver cette chambre",
+      "askQuestion": "Poser une question"
+    }
+  },
+  "neighbourhoods": {
+    "listingTitle": "Nos quartiers à Marrakech",
+    "listingSub": "Médina, Mouassine, Bab Doukkala et Palmeraie — chacun avec sa propre ambiance.",
+    "viewRooms": "Voir les chambres dans ce quartier",
+    "relatedArticles": "Articles sur ce quartier"
+  },
+  "blog": {
+    "listingTitle": "Le guide Marrakech",
+    "listingSub": "Conseils, guides de quartier et inspirations pour préparer votre séjour.",
+    "publishedOn": "Publié le {date}",
+    "by": "par {author}",
+    "minutesRead": "{minutes} min de lecture",
+    "relatedArticles": "Articles liés",
+    "tableOfContents": "Sommaire",
+    "shareArticle": "Partager",
+    "categories": {
+      "guides": "Guides",
+      "tips": "Conseils",
+      "seasonal": "Saisonnier",
+      "neighbourhood": "Quartiers"
+    }
+  },
+  "experiences": {
+    "listingTitle": "Nos expériences à Marrakech",
+    "listingSub": "Hammam, tours guidés, transferts — réservés et organisés par notre équipe.",
+    "duration": "{minutes} min",
+    "bookCta": "Réserver via WhatsApp",
+    "categories": {
+      "wellness": "Bien-être",
+      "tour": "Visites & tours",
+      "transfer": "Transferts",
+      "dining": "Restauration"
+    }
+  },
+  "about": {
+    "title": "À propos de Top Riads Marrakech",
+    "subtitle": "Hôte professionnel, pas un intermédiaire.",
+    "model": {
+      "title": "Notre modèle : co-hosting",
+      "body": "Nous signons des accords de co-hosting avec les propriétaires de riads à Marrakech. Nous prenons le contrôle opérationnel : tarification, photos, communication avec les hôtes, qualité, comptabilité. Les propriétaires reçoivent un paiement mensuel et zéro tâche quotidienne."
+    },
+    "team": {
+      "title": "Notre équipe",
+      "body": "Une équipe basée à Marrakech, parlant français, arabe, anglais et espagnol. Disponible 24/7 pour les hôtes via WhatsApp."
+    },
+    "promise": {
+      "title": "Notre promesse",
+      "items": [
+        "Réponse en moins d'une heure, en 4 langues",
+        "Photos professionnelles et descriptions honnêtes",
+        "Fonds de compensation pour les imprévus",
+        "Note moyenne 4,7+ exigée sur l'ensemble du portefeuille"
+      ]
+    }
+  },
+  "owners": {
+    "title": "Propriétaires de riads — partenariat avec Top Riads Marrakech",
+    "subtitle": "Confiez-nous votre riad. Nous nous occupons de tout. Vous recevez un paiement mensuel.",
+    "tiersTitle": "Trois formules selon votre niveau d'implication",
+    "tiers": {
+      "essential": {
+        "name": "Essentiel",
+        "commission": "15 % de commission",
+        "owner": "85 % du chiffre d'affaires",
+        "best": "Pour les propriétaires qui veulent garder le contrôle",
+        "items": ["Création de l'annonce", "Optimisation tarifaire", "Synchronisation des disponibilités"]
+      },
+      "full": {
+        "name": "Gestion complète",
+        "commission": "22 % de commission",
+        "owner": "78 % du chiffre d'affaires",
+        "best": "Notre formule la plus populaire",
+        "items": ["Tout d'Essentiel", "Communication WhatsApp avec les hôtes", "Gestion des avis", "Reporting mensuel"]
+      },
+      "premium": {
+        "name": "Premium",
+        "commission": "25 % + 300 € de mise en service",
+        "owner": "75 % du chiffre d'affaires",
+        "best": "Pour le repositionnement ou un nouveau lancement",
+        "items": ["Tout de Gestion complète", "Photographie professionnelle", "Placement prioritaire sur le site"]
+      }
+    },
+    "comparison": {
+      "title": "Tableau comparatif",
+      "feature": "Service",
+      "essential": "Essentiel",
+      "full": "Complet",
+      "premium": "Premium"
+    },
+    "ctaTitle": "Discutons de votre riad",
+    "ctaSub": "30 minutes au téléphone ou en visite, sans engagement.",
+    "ctaAction": "Prendre rendez-vous via WhatsApp"
+  },
+  "faq": {
+    "title": "Questions fréquentes",
+    "subtitle": "Tout ce qu'il faut savoir sur la réservation, les équipements et nos politiques.",
+    "items": {
+      "checkIn": {
+        "q": "Quels sont les horaires d'arrivée et de départ ?",
+        "a": "Arrivée à partir de 14h, départ avant 11h. Arrivée tardive possible jusqu'à 22h sur préavis."
+      },
+      "cancellation": {
+        "q": "Quelle est la politique d'annulation ?",
+        "a": "Annulation gratuite jusqu'à 7 jours avant l'arrivée. Au-delà, 30 % du séjour reste dû."
+      },
+      "payment": {
+        "q": "Quels moyens de paiement acceptez-vous ?",
+        "a": "Visa, Mastercard via Stripe. Acompte de 30 % à la réservation, solde 7 jours avant l'arrivée."
+      },
+      "transfer": {
+        "q": "Organisez-vous le transfert aéroport ?",
+        "a": "Oui, 25 € en berline climatisée privée. À réserver 24h à l'avance."
+      },
+      "children": {
+        "q": "Les enfants sont-ils acceptés ?",
+        "a": "Oui, dans tous nos riads. Le Riad Palmeraie est particulièrement adapté aux familles."
+      },
+      "languages": {
+        "q": "En quelles langues répondez-vous ?",
+        "a": "Français, anglais, arabe et espagnol — 24/7 sur WhatsApp et via le chat IA du site."
+      }
+    }
+  },
+  "contact": {
+    "title": "Nous contacter",
+    "subtitle": "L'équipe répond en moins d'une heure, 7j/7.",
+    "whatsapp": "WhatsApp",
+    "email": "E-mail",
+    "phone": "Téléphone",
+    "address": "Adresse",
+    "office": "Bureau",
+    "hours": "Horaires",
+    "hoursValue": "Tous les jours, 8h00 – 22h00 (UTC+1)",
+    "form": {
+      "name": "Votre nom",
+      "email": "Votre e-mail",
+      "phone": "Votre téléphone (facultatif)",
+      "message": "Votre message",
+      "submit": "Envoyer",
+      "success": "Merci ! Nous vous recontactons sous une heure.",
+      "error": "Désolé, une erreur est survenue. Réessayez ou contactez-nous via WhatsApp."
+    }
+  },
+  "footer": {
+    "tagline": "Hôte professionnel de riads à Marrakech.",
+    "company": "Société",
+    "discover": "Découvrir",
+    "guests": "Pour les voyageurs",
+    "owners": "Pour les propriétaires",
+    "legal": "Mentions légales",
+    "privacy": "Confidentialité",
+    "terms": "Conditions générales",
+    "cookies": "Cookies",
+    "rights": "© {year} Top Riads Marrakech. Tous droits réservés.",
+    "language": "Langue",
+    "social": "Suivez-nous"
+  },
+  "chat": {
+    "buttonLabel": "Ouvrir l'assistant",
+    "title": "Top Riads Marrakech",
+    "subtitle": "Assistant IA — réponse instantanée",
+    "greeting": "Bonjour ! Je suis l'assistant Top Riads Marrakech. Comment puis-je vous aider à organiser votre séjour ?",
+    "placeholder": "Posez votre question…",
+    "send": "Envoyer",
+    "minimize": "Réduire",
+    "close": "Fermer",
+    "typing": "L'assistant rédige une réponse…",
+    "escalation": "Je vous mets en relation avec notre équipe sur WhatsApp.",
+    "escalationCta": "Continuer sur WhatsApp",
+    "errorMessage": "Désolé, je n'ai pas pu répondre. Réessayez dans un instant ou contactez-nous via WhatsApp.",
+    "languageSelector": "Langue",
+    "quickReplies": {
+      "rooms": "Voir les chambres",
+      "availability": "Vérifier la disponibilité",
+      "contact": "Parler à un humain",
+      "tips": "Conseils Marrakech"
+    },
+    "disclaimer": "Réponses générées par IA — pour confirmer une réservation, contactez notre équipe."
+  },
+  "errors": {
+    "notFoundTitle": "Page introuvable",
+    "notFoundDesc": "La page que vous cherchez n'existe pas ou a été déplacée.",
+    "backHome": "Retour à l'accueil",
+    "genericTitle": "Une erreur est survenue",
+    "genericDesc": "Nous travaillons à résoudre ce problème. Réessayez dans un instant.",
+    "tryAgain": "Réessayer"
+  },
+  "meta": {
+    "ogAlt": "Top Riads Marrakech — riads gérés professionnellement à Marrakech"
+  },
+  "admin": {
+    "title": "Tableau de bord",
+    "nav": {
+      "dashboard": "Tableau de bord",
+      "riads": "Riads",
+      "rooms": "Chambres",
+      "bookings": "Réservations",
+      "owners": "Propriétaires",
+      "blog": "Blog",
+      "experiences": "Expériences",
+      "leads": "Leads WhatsApp",
+      "reviews": "Avis",
+      "payouts": "Paiements propriétaires",
+      "knowledge": "Base RAG",
+      "sessions": "Sessions chat",
+      "analytics": "Analytique chatbot",
+      "sops": "SOPs",
+      "logout": "Déconnexion"
+    }
   }
 }
