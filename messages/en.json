@@ -1,0 +1,17 @@
+{
+  "common": {
+    "siteName": "Top Riads Marrakech",
+    "tagline": "The professional host for your finest stays in Marrakech",
+    "bookNow": "Book now",
+    "whatsappCTA": "Book via WhatsApp",
+    "viewRooms": "View our rooms",
+    "contactUs": "Contact us",
+    "loading": "Loading…",
+    "comingSoon": "Coming soon"
+  },
+  "home": {
+    "heroTitle": "Marrakech's finest riads",
+    "heroSubtitle": "Professionally managed by Top Riads Marrakech",
+    "trustBadge": "Professional host"
+  }
+}

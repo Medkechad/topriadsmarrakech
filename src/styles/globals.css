@@ -1,0 +1,209 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================
+ * Top Riads Marrakech — Design Tokens (PRD §14)
+ * ============================================================ */
+
+@layer base {
+  :root {
+    /* Brand */
+    --color-brand: 193 57 43; /* #C1392B Marrakech Red */
+    --color-brand-dark: 155 36 32; /* #9B2420 */
+    --color-brand-light: 230 98 87; /* #E66257 */
+
+    /* Accents */
+    --color-gold: 212 168 67; /* #D4A843 Saffron */
+    --color-teal: 42 138 122; /* #2A8A7A Atlas Teal */
+
+    /* Surfaces */
+    --color-bg-page: 253 250 246; /* #FDFAF6 Limestone */
+    --color-bg-card: 245 239 230; /* #F5EFE6 Medina Sand */
+
+    /* Text */
+    --color-text-primary: 74 55 40; /* #4A3728 Cedar */
+    --color-text-muted: 140 122 104; /* #8C7A68 Dust */
+
+    /* Functional */
+    --color-whatsapp: 37 211 102;
+    --color-success: 34 139 87;
+    --color-warning: 200 144 24;
+    --color-danger: 196 64 47;
+
+    /* Layout */
+    --radius-card: 1rem;
+    --radius-input: 0.625rem;
+    --radius-pill: 999px;
+
+    /* Type — bound to fonts loaded in [locale]/layout.tsx */
+    --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    --font-serif: 'Playfair Display', ui-serif, Georgia, serif;
+    --font-arabic: 'Cairo', 'Noto Sans Arabic', sans-serif;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    @apply bg-page text-cedar font-sans antialiased;
+    background-color: rgb(var(--color-bg-page));
+    color: rgb(var(--color-text-primary));
+    min-height: 100vh;
+  }
+
+  /* Headings — serif for LTR, Cairo (sans-friendly) for RTL */
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-serif font-semibold tracking-tight text-cedar;
+  }
+
+  [dir='rtl'] h1,
+  [dir='rtl'] h2,
+  [dir='rtl'] h3,
+  [dir='rtl'] h4,
+  [dir='rtl'] h5,
+  [dir='rtl'] h6,
+  [dir='rtl'] body {
+    @apply font-arabic;
+    font-feature-settings: 'kern', 'liga';
+  }
+
+  /* Focus ring — accessibility */
+  :focus-visible {
+    @apply outline-none ring-2 ring-brand ring-offset-2 ring-offset-page;
+  }
+
+  /* Selection */
+  ::selection {
+    background-color: rgba(193, 57, 43, 0.2);
+    color: rgb(var(--color-text-primary));
+  }
+}
+
+/* ============================================================
+ * Reusable component classes
+ * ============================================================ */
+
+@layer components {
+  .container-page {
+    @apply container mx-auto px-4 sm:px-6 lg:px-8;
+  }
+
+  .card {
+    @apply rounded-2xl bg-sand shadow-soft;
+  }
+
+  .card-elevated {
+    @apply rounded-2xl bg-white shadow-elevated;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center rounded-full px-5 py-2.5 text-sm
+           font-medium transition-colors duration-150 focus-visible:outline-none
+           focus-visible:ring-2 focus-visible:ring-offset-2;
+    gap: 0.5rem;
+  }
+
+  .btn-primary {
+    @apply btn bg-brand text-white hover:bg-brand-dark
+           focus-visible:ring-brand active:bg-brand-dark;
+  }
+
+  .btn-secondary {
+    @apply btn bg-cedar text-page hover:bg-cedar/90
+           focus-visible:ring-cedar;
+  }
+
+  .btn-outline {
+    @apply btn border border-cedar/20 bg-transparent text-cedar
+           hover:bg-cedar/5 focus-visible:ring-cedar;
+  }
+
+  .btn-whatsapp {
+    @apply btn bg-whatsapp text-white hover:bg-whatsapp-dark
+           focus-visible:ring-whatsapp;
+  }
+
+  .badge {
+    @apply inline-flex items-center rounded-full bg-sand px-2.5 py-0.5 text-xs
+           font-medium text-cedar;
+  }
+
+  .badge-gold {
+    @apply badge bg-gold/15 text-gold-dark;
+  }
+
+  .badge-teal {
+    @apply badge bg-teal/15 text-teal-dark;
+  }
+
+  .input {
+    @apply w-full rounded-[var(--radius-input)] border border-cedar/15 bg-white
+           px-3.5 py-2.5 text-sm text-cedar placeholder:text-dust
+           focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20;
+  }
+
+  .link {
+    @apply text-teal hover:text-teal-dark underline-offset-4 hover:underline;
+  }
+
+  .section {
+    @apply py-12 md:py-20;
+  }
+
+  .heading-eyebrow {
+    @apply mb-3 inline-flex items-center gap-2 text-xs font-semibold uppercase
+           tracking-[0.18em] text-teal;
+  }
+}
+
+/* ============================================================
+ * Utility helpers
+ * ============================================================ */
+
+@layer utilities {
+  /* Logical-property aware helpers (work in both LTR and RTL). */
+  .pe-safe {
+    padding-inline-end: env(safe-area-inset-right);
+  }
+
+  .ps-safe {
+    padding-inline-start: env(safe-area-inset-left);
+  }
+
+  /* Clamp utilities */
+  .line-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .line-clamp-3 {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  /* Hide scrollbar but allow scroll */
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
+
+/* ============================================================
+ * RTL adjustments
+ * ============================================================ */
+
+[dir='rtl'] .rtl-flip {
+  transform: scaleX(-1);
+}

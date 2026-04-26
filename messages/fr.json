@@ -1,0 +1,17 @@
+{
+  "common": {
+    "siteName": "Top Riads Marrakech",
+    "tagline": "L'hôte professionnel de vos plus beaux séjours à Marrakech",
+    "bookNow": "Réserver",
+    "whatsappCTA": "Réserver via WhatsApp",
+    "viewRooms": "Voir nos chambres",
+    "contactUs": "Nous contacter",
+    "loading": "Chargement…",
+    "comingSoon": "Bientôt disponible"
+  },
+  "home": {
+    "heroTitle": "Les plus beaux riads de Marrakech",
+    "heroSubtitle": "Gérés professionnellement par Top Riads Marrakech",
+    "trustBadge": "Hôte professionnel"
+  }
+}

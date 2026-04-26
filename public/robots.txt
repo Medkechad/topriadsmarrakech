@@ -1,0 +1,7 @@
+# Top Riads Marrakech — robots.txt
+# A dynamic Next.js robots route also exists at /robots.txt
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /owner-portal
+Disallow: /api
