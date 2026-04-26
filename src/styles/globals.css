@@ -159,6 +159,28 @@
     @apply mb-3 inline-flex items-center gap-2 text-xs font-semibold uppercase
            tracking-[0.18em] text-teal;
   }
+
+  .text-display-1 {
+    @apply font-serif text-4xl font-semibold leading-tight sm:text-5xl lg:text-6xl;
+  }
+
+  .text-display-2 {
+    @apply font-serif text-3xl font-semibold leading-tight sm:text-4xl;
+  }
+
+  .text-display-3 {
+    @apply font-serif text-2xl font-semibold leading-tight sm:text-3xl;
+  }
+
+  .prose-content h2,
+  .prose-content h3,
+  .prose-content h4 {
+    @apply font-serif text-cedar;
+  }
+
+  .prose-content a {
+    @apply text-brand hover:underline underline-offset-2;
+  }
 }
 
 /* ============================================================
