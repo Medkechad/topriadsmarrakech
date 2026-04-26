@@ -1,6 +1,6 @@
 import createMiddleware from 'next-intl/middleware';
 
-import { routing } from './src/i18n/routing';
+import { routing } from './i18n/routing';
 
 export default createMiddleware(routing);
 
@@ -13,6 +13,8 @@ export const config = {
    *   • Authenticated portals (admin, owner-portal) which use NextAuth, not i18n
    */
   matcher: [
+    '/',
+    '/(fr|en|ar|es)/:path*',
     '/((?!api|admin|owner-portal|_next|_vercel|.*\\..*).*)',
   ],
 };
