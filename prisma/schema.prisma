@@ -1,0 +1,652 @@
+// =====================================================================
+// Top Riads Marrakech — Database schema
+//
+// PRD reference: §11 (Database Schema)
+// Provider: MariaDB / MySQL (Prisma `mysql` provider)
+//
+// All content tables expose 4-language columns: _fr (default), _en, _ar, _es.
+// =====================================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+// ─────────────────────────────────────────────────────────────────────
+// Enums
+// ─────────────────────────────────────────────────────────────────────
+
+enum Locale {
+  fr
+  en
+  ar
+  es
+}
+
+enum ServiceTier {
+  essential
+  full
+  premium
+}
+
+enum BookingStatus {
+  inquiry
+  pending_payment
+  confirmed
+  cancelled
+  completed
+  no_show
+}
+
+enum PaymentStatus {
+  unpaid
+  deposit_paid
+  paid
+  refunded
+  partially_refunded
+}
+
+enum BookingChannel {
+  direct
+  whatsapp
+  booking_com
+  airbnb
+  chatbot
+  other
+}
+
+enum LeadStatus {
+  new
+  qualifying
+  quoted
+  awaiting_payment
+  confirmed
+  lost
+}
+
+enum ChatSessionStatus {
+  active
+  escalated
+  resolved
+  abandoned
+}
+
+enum ChatMessageRole {
+  user
+  assistant
+  system
+}
+
+enum ChatbotContentType {
+  faq
+  room_info
+  riad_info
+  neighbourhood
+  experience
+  policy
+  blog
+  general
+}
+
+enum AvailabilitySource {
+  manual
+  beds24
+  pricing_engine
+  booking
+}
+
+enum UserRole {
+  admin
+  owner
+  staff
+  guest
+}
+
+// ─────────────────────────────────────────────────────────────────────
+// Auth (NextAuth + Prisma adapter)
+// ─────────────────────────────────────────────────────────────────────
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String?   @unique
+  emailVerified DateTime? @map("email_verified")
+  image         String?
+  passwordHash  String?   @map("password_hash") @db.VarChar(255)
+  role          UserRole  @default(guest)
+  locale        Locale    @default(fr)
+  ownerId       String?   @map("owner_id")
+  owner         Owner?    @relation(fields: [ownerId], references: [id])
+  accounts      Account[]
+  sessions      Session[]
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+
+  @@index([role])
+  @@map("users")
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String  @map("user_id")
+  type              String
+  provider          String
+  providerAccountId String  @map("provider_account_id")
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@map("accounts")
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique @map("session_token")
+  userId       String   @map("user_id")
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("sessions")
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+  @@map("verification_tokens")
+}
+
+// ─────────────────────────────────────────────────────────────────────
+// Core domain — Riads, rooms, neighbourhoods
+// ─────────────────────────────────────────────────────────────────────
+
+model Riad {
+  id    String @id @default(cuid())
+  slug  String @unique
+
+  // Multilingual content
+  nameFr String @map("name_fr")
+  nameEn String @map("name_en")
+  nameAr String @map("name_ar")
+  nameEs String @map("name_es")
+
+  taglineFr String? @map("tagline_fr") @db.VarChar(255)
+  taglineEn String? @map("tagline_en") @db.VarChar(255)
+  taglineAr String? @map("tagline_ar") @db.VarChar(255)
+  taglineEs String? @map("tagline_es") @db.VarChar(255)
+
+  descriptionFr String @map("description_fr") @db.Text
+  descriptionEn String @map("description_en") @db.Text
+  descriptionAr String @map("description_ar") @db.Text
+  descriptionEs String @map("description_es") @db.Text
+
+  // Geo + classification
+  neighbourhoodSlug   String      @map("neighbourhood_slug")
+  neighbourhood       Neighbourhood @relation(fields: [neighbourhoodSlug], references: [slug])
+  address             String      @db.VarChar(500)
+  lat                 Float
+  lng                 Float
+  stars               Int         @default(4)
+  tier                ServiceTier @default(full)
+  active              Boolean     @default(true)
+  exclusivityRadiusM  Int         @default(300) @map("exclusivity_radius_m")
+
+  // Imagery (Cloudinary public IDs or full URLs as JSON array)
+  heroImage String? @map("hero_image") @db.VarChar(500)
+  images    Json    @default("[]")
+
+  // Owner relationship (a riad has one current owner contract)
+  ownerId String? @map("owner_id")
+  owner   Owner?  @relation(fields: [ownerId], references: [id])
+
+  // Highlights / amenities at riad level
+  amenitiesJson Json @default("[]") @map("amenities_json")
+
+  rooms     Room[]
+  bookings  Booking[]
+  reviews   Review[]
+  whatsappLeads WhatsAppLead[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([neighbourhoodSlug])
+  @@index([active])
+  @@map("riads")
+}
+
+model Room {
+  id     String @id @default(cuid())
+  slug   String @unique
+  riadId String @map("riad_id")
+  riad   Riad   @relation(fields: [riadId], references: [id], onDelete: Cascade)
+
+  // Multilingual content
+  nameFr String @map("name_fr")
+  nameEn String @map("name_en")
+  nameAr String @map("name_ar")
+  nameEs String @map("name_es")
+
+  descriptionFr String @map("description_fr") @db.Text
+  descriptionEn String @map("description_en") @db.Text
+  descriptionAr String @map("description_ar") @db.Text
+  descriptionEs String @map("description_es") @db.Text
+
+  // Pricing & capacity
+  basePricePerNight Decimal @map("base_price_per_night") @db.Decimal(10, 2)
+  currency          String  @default("EUR") @db.VarChar(3)
+  capacity          Int     @default(2)
+  bedConfiguration  String? @map("bed_configuration") @db.VarChar(100)
+  sizeSqm           Int?    @map("size_sqm")
+
+  // Amenities (array of slugs: wifi, ac, pool_view, fireplace, hammam, terrace, …)
+  amenitiesJson Json @map("amenities_json")
+  // Cloudinary URLs / public IDs
+  images        Json @default("[]")
+
+  active Boolean @default(true)
+
+  bookings     Booking[]
+  availability Availability[]
+  whatsappLeads WhatsAppLead[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([riadId])
+  @@index([active])
+  @@map("rooms")
+}
+
+model Neighbourhood {
+  id   String @id @default(cuid())
+  slug String @unique
+
+  nameFr String @map("name_fr")
+  nameEn String @map("name_en")
+  nameAr String @map("name_ar")
+  nameEs String @map("name_es")
+
+  descriptionFr String @map("description_fr") @db.Text
+  descriptionEn String @map("description_en") @db.Text
+  descriptionAr String @map("description_ar") @db.Text
+  descriptionEs String @map("description_es") @db.Text
+
+  // SEO meta (per language)
+  seoTitleFr String? @map("seo_title_fr") @db.VarChar(255)
+  seoTitleEn String? @map("seo_title_en") @db.VarChar(255)
+  seoTitleAr String? @map("seo_title_ar") @db.VarChar(255)
+  seoTitleEs String? @map("seo_title_es") @db.VarChar(255)
+
+  seoDescriptionFr String? @map("seo_description_fr") @db.Text
+  seoDescriptionEn String? @map("seo_description_en") @db.Text
+  seoDescriptionAr String? @map("seo_description_ar") @db.Text
+  seoDescriptionEs String? @map("seo_description_es") @db.Text
+
+  lat       Float
+  lng       Float
+  heroImage String? @map("hero_image") @db.VarChar(500)
+
+  riads Riad[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("neighbourhoods")
+}
+
+// ─────────────────────────────────────────────────────────────────────
+// Owners (B2B partners)
+// ─────────────────────────────────────────────────────────────────────
+
+model Owner {
+  id            String      @id @default(cuid())
+  name          String
+  phone         String?     @db.VarChar(50)
+  whatsapp      String?     @db.VarChar(50)
+  email         String?     @unique
+  bankDetails   String?     @map("bank_details") @db.Text
+  serviceTier   ServiceTier @default(full) @map("service_tier")
+  commissionRate Decimal    @default(22.0) @map("commission_rate") @db.Decimal(5, 2)
+  setupFeePaid  Boolean     @default(false) @map("setup_fee_paid")
+  contractSignedAt DateTime? @map("contract_signed_at")
+  contractEndAt    DateTime? @map("contract_end_at")
+  bufferFundBalance Decimal  @default(0) @map("buffer_fund_balance") @db.Decimal(10, 2)
+  notes         String?     @db.Text
+  active        Boolean     @default(true)
+
+  riads   Riad[]
+  payouts OwnerPayout[]
+  users   User[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("owners")
+}
+
+// ─────────────────────────────────────────────────────────────────────
+// Bookings, availability, payouts
+// ─────────────────────────────────────────────────────────────────────
+
+model Booking {
+  id String @id @default(cuid())
+
+  roomId String @map("room_id")
+  room   Room   @relation(fields: [roomId], references: [id])
+  riadId String @map("riad_id")
+  riad   Riad   @relation(fields: [riadId], references: [id])
+
+  // Guest details (may be created before User exists)
+  guestName  String  @map("guest_name") @db.VarChar(255)
+  guestEmail String  @map("guest_email") @db.VarChar(255)
+  guestPhone String? @map("guest_phone") @db.VarChar(50)
+  guestLocale Locale @default(fr) @map("guest_locale")
+
+  checkIn  DateTime @map("check_in") @db.Date
+  checkOut DateTime @map("check_out") @db.Date
+  guests   Int      @default(2)
+  nights   Int
+
+  status        BookingStatus  @default(inquiry)
+  paymentStatus PaymentStatus  @default(unpaid) @map("payment_status")
+  channel       BookingChannel @default(direct)
+
+  stripeId    String? @map("stripe_id") @db.VarChar(255)
+  stripeLink  String? @map("stripe_link") @db.VarChar(500)
+
+  grossAmount  Decimal @map("gross_amount") @db.Decimal(10, 2)
+  ourMargin    Decimal @map("our_margin") @db.Decimal(10, 2)
+  ownerPayout  Decimal @map("owner_payout") @db.Decimal(10, 2)
+  currency     String  @default("EUR") @db.VarChar(3)
+
+  internalNotes String? @map("internal_notes") @db.Text
+
+  reviews Review[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([roomId, checkIn])
+  @@index([status])
+  @@index([channel])
+  @@map("bookings")
+}
+
+model Availability {
+  id     String @id @default(cuid())
+  roomId String @map("room_id")
+  room   Room   @relation(fields: [roomId], references: [id], onDelete: Cascade)
+
+  date          DateTime           @db.Date
+  isBlocked     Boolean            @default(false) @map("is_blocked")
+  source        AvailabilitySource @default(manual)
+  priceOverride Decimal?           @map("price_override") @db.Decimal(10, 2)
+  notes         String?            @db.VarChar(500)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([roomId, date])
+  @@index([date])
+  @@map("availability")
+}
+
+model WhatsAppLead {
+  id    String @id @default(cuid())
+  phone String @db.VarChar(50)
+
+  roomId String? @map("room_id")
+  room   Room?   @relation(fields: [roomId], references: [id])
+  riadId String? @map("riad_id")
+  riad   Riad?   @relation(fields: [riadId], references: [id])
+
+  language Locale     @default(fr)
+  guestName String?   @map("guest_name") @db.VarChar(255)
+  guestEmail String?  @map("guest_email") @db.VarChar(255)
+  checkIn  DateTime?  @map("check_in") @db.Date
+  checkOut DateTime?  @map("check_out") @db.Date
+  guests   Int?
+  status   LeadStatus @default(new)
+  conversionStep String? @map("conversion_step") @db.VarChar(100)
+  notes    String?    @db.Text
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([status])
+  @@map("whatsapp_leads")
+}
+
+model GuestContact {
+  id              String    @id @default(cuid())
+  guestName       String    @map("guest_name")
+  guestEmail      String    @unique @map("guest_email")
+  guestPhone      String?   @map("guest_phone") @db.VarChar(50)
+  guestLocale     Locale    @default(fr) @map("guest_locale")
+  bookingsCount   Int       @default(0) @map("bookings_count")
+  lastStay        DateTime? @map("last_stay")
+  directOfferSent DateTime? @map("direct_booking_offer_sent_at")
+  marketingOptIn  Boolean   @default(false) @map("marketing_opt_in")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("guest_contacts")
+}
+
+model Review {
+  id        String   @id @default(cuid())
+  riadId    String   @map("riad_id")
+  riad      Riad     @relation(fields: [riadId], references: [id])
+  bookingId String?  @map("booking_id")
+  booking   Booking? @relation(fields: [bookingId], references: [id])
+
+  guestName String  @map("guest_name") @db.VarChar(255)
+  rating    Int     // 1–5
+  comment   String  @db.Text
+  language  Locale  @default(fr)
+  approved  Boolean @default(false)
+  qualityFlag Boolean @default(false) @map("quality_flag")
+  responseFr String? @map("response_fr") @db.Text
+  responseEn String? @map("response_en") @db.Text
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([riadId, approved])
+  @@map("reviews")
+}
+
+model OwnerPayout {
+  id      String   @id @default(cuid())
+  ownerId String   @map("owner_id")
+  owner   Owner    @relation(fields: [ownerId], references: [id])
+
+  month             DateTime @db.Date  // first day of the month
+  grossRevenue      Decimal  @map("gross_revenue") @db.Decimal(10, 2)
+  ourCommissionPct  Decimal  @map("our_commission_pct") @db.Decimal(5, 2)
+  ourCommissionAmt  Decimal  @map("our_commission_amt") @db.Decimal(10, 2)
+  bufferDeductions  Decimal  @default(0) @map("buffer_deductions") @db.Decimal(10, 2)
+  payoutAmount      Decimal  @map("payout_amount") @db.Decimal(10, 2)
+  paidAt            DateTime? @map("paid_at")
+  notes             String?  @db.Text
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([ownerId, month])
+  @@map("owner_payouts")
+}
+
+// ─────────────────────────────────────────────────────────────────────
+// Content — blog, experiences, SOPs
+// ─────────────────────────────────────────────────────────────────────
+
+model BlogPost {
+  id String @id @default(cuid())
+
+  slugFr String @unique @map("slug_fr")
+  slugEn String @unique @map("slug_en")
+  slugAr String @unique @map("slug_ar")
+  slugEs String @unique @map("slug_es")
+
+  titleFr String @map("title_fr")
+  titleEn String @map("title_en")
+  titleAr String @map("title_ar")
+  titleEs String @map("title_es")
+
+  excerptFr String @map("excerpt_fr") @db.Text
+  excerptEn String @map("excerpt_en") @db.Text
+  excerptAr String @map("excerpt_ar") @db.Text
+  excerptEs String @map("excerpt_es") @db.Text
+
+  bodyFr String @map("body_fr") @db.LongText
+  bodyEn String @map("body_en") @db.LongText
+  bodyAr String @map("body_ar") @db.LongText
+  bodyEs String @map("body_es") @db.LongText
+
+  metaDescriptionFr String? @map("meta_description_fr") @db.VarChar(255)
+  metaDescriptionEn String? @map("meta_description_en") @db.VarChar(255)
+  metaDescriptionAr String? @map("meta_description_ar") @db.VarChar(255)
+  metaDescriptionEs String? @map("meta_description_es") @db.VarChar(255)
+
+  heroImage   String?  @map("hero_image") @db.VarChar(500)
+  authorName  String   @default("Top Riads Marrakech") @map("author_name")
+  publishedAt DateTime? @map("published_at")
+  tags        Json     @default("[]")  // ["neighbourhood-guide", "tips", …]
+  category    String?  @db.VarChar(100)
+
+  // Optional FAQ block — rendered with FAQPage JSON-LD
+  faqJson Json? @map("faq_json")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([publishedAt])
+  @@map("blog_posts")
+}
+
+model Experience {
+  id   String @id @default(cuid())
+  slug String @unique
+
+  nameFr String @map("name_fr")
+  nameEn String @map("name_en")
+  nameAr String @map("name_ar")
+  nameEs String @map("name_es")
+
+  descriptionFr String @map("description_fr") @db.Text
+  descriptionEn String @map("description_en") @db.Text
+  descriptionAr String @map("description_ar") @db.Text
+  descriptionEs String @map("description_es") @db.Text
+
+  category    String  @db.VarChar(100)  // wellness | tour | transfer | dining
+  price       Decimal @db.Decimal(10, 2)
+  currency    String  @default("EUR") @db.VarChar(3)
+  ourMargin   Decimal @map("our_margin") @db.Decimal(10, 2)
+  durationMin Int     @map("duration_min")
+  partnerId   String? @map("partner_id")
+  heroImage   String? @map("hero_image") @db.VarChar(500)
+  images      Json    @default("[]")
+  active      Boolean @default(true)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("experiences")
+}
+
+model OperationalSop {
+  id String @id @default(cuid())
+
+  scenarioKey   String @unique @map("scenario_key") @db.VarChar(100)
+  scenarioFr    String @map("scenario_fr")
+  scenarioEn    String @map("scenario_en")
+  stepsJson     Json   @map("steps_json")
+  ownerVisible  Boolean @default(false) @map("owner_visible")
+
+  lastUpdatedAt DateTime @default(now()) @map("last_updated_at")
+
+  @@map("operational_sops")
+}
+
+// ─────────────────────────────────────────────────────────────────────
+// AI Chatbot — sessions, messages, RAG knowledge
+// ─────────────────────────────────────────────────────────────────────
+
+model ChatSession {
+  id String @id @default(cuid())
+
+  guestName  String? @map("guest_name") @db.VarChar(255)
+  guestEmail String? @map("guest_email") @db.VarChar(255)
+  guestPhone String? @map("guest_phone") @db.VarChar(50)
+  locale     Locale  @default(fr)
+
+  status               ChatSessionStatus @default(active)
+  escalatedToWhatsapp  Boolean           @default(false) @map("escalated_to_whatsapp")
+  escalatedAt          DateTime?         @map("escalated_at")
+  metadata             Json?             // { page_url, referrer, user_agent, … }
+
+  startedAt        DateTime  @default(now()) @map("started_at")
+  lastMessageAt    DateTime  @default(now()) @map("last_message_at")
+
+  messages ChatMessage[]
+
+  @@index([status])
+  @@index([startedAt])
+  @@map("chat_sessions")
+}
+
+model ChatMessage {
+  id        String          @id @default(cuid())
+  sessionId String          @map("session_id")
+  session   ChatSession     @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  role      ChatMessageRole
+  content   String          @db.Text
+  tokensUsed Int?           @map("tokens_used")
+  /// JSON array of chatbot_knowledge IDs used as context for this turn
+  contextIds Json?          @map("context_ids")
+  createdAt DateTime        @default(now()) @map("created_at")
+
+  @@index([sessionId, createdAt])
+  @@map("chat_messages")
+}
+
+/// RAG knowledge base. `embedding` is a binary blob storing a Float32Array
+/// of vector embeddings (cosine similarity computed in app code).
+model ChatbotKnowledge {
+  id          String             @id @default(cuid())
+  title       String             @db.VarChar(500)
+  content     String             @db.Text
+  contentType ChatbotContentType @map("content_type")
+  locale      Locale
+  /// Optional reference back to the source row (riad_id, room_id, blog_post_id…)
+  sourceId    String?            @map("source_id") @db.VarChar(64)
+  /// Float32Array serialized as bytes — see src/lib/embeddings.ts
+  embedding   Bytes?
+  /// Embedding model used (e.g. "openai/text-embedding-3-small") so we can
+  /// safely re-index when we change models.
+  embeddingModel String?         @map("embedding_model") @db.VarChar(100)
+  active      Boolean            @default(true)
+  metadata    Json?
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([locale, contentType, active])
+  @@index([sourceId])
+  @@map("chatbot_knowledge")
+}
